@@ -3,6 +3,7 @@ UAI-PR.pdf
 .env
 .env.*
 *.log
+*.sqlite
 vendor/
 node_modules/
 .DS_Store

@@ -21,6 +21,6 @@ if ($pregunta==='' || $respuesta==='' || $palabras==='' || $categoria_id<=0 || $
     json_response(['ok'=>false,'error'=>'Complete los campos obligatorios (pregunta, respuesta, palabras clave, categoría, fuente).'],400);
 }
 $pdo = db();
-$st = $pdo->prepare('INSERT INTO base_conocimientos (categoria_id,pregunta,respuesta,palabras_clave,sinonimos,fuente_id,version,fecha_actualizacion,estado) VALUES (?,?,?,?,?,?,?,NOW(),1)');
+$st = $pdo->prepare('INSERT INTO base_conocimientos (categoria_id,pregunta,respuesta,palabras_clave,sinonimos,fuente_id,version,fecha_actualizacion,estado) VALUES (?,?,?,?,?,?,?,CURRENT_TIMESTAMP,1)');
 $st->execute([$categoria_id,$pregunta,$respuesta,$palabras,$sinonimos,$fuente_id,$version]);
 json_response(['ok'=>true,'id'=>(int)$pdo->lastInsertId()]);

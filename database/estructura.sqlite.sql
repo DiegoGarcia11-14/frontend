@@ -1,0 +1,94 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  usuario VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  rol TEXT NOT NULL CHECK (rol IN ('operario','supervisor','planeamiento')),
+  activo INTEGER NOT NULL DEFAULT 1,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS categorias (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  descripcion VARCHAR(255) DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS fuentes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre_documento VARCHAR(150) NOT NULL,
+  referencia VARCHAR(150) DEFAULT NULL,
+  fecha DATE DEFAULT NULL,
+  version VARCHAR(20) DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS responsables (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  area VARCHAR(100) NOT NULL,
+  rol VARCHAR(100) NOT NULL,
+  contacto VARCHAR(100) DEFAULT NULL,
+  activo INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS base_conocimientos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  categoria_id INTEGER NOT NULL,
+  pregunta TEXT NOT NULL,
+  respuesta TEXT NOT NULL,
+  palabras_clave TEXT NOT NULL,
+  sinonimos TEXT DEFAULT NULL,
+  fuente_id INTEGER NOT NULL,
+  version VARCHAR(20) DEFAULT NULL,
+  fecha_actualizacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  estado INTEGER NOT NULL DEFAULT 1,
+  FOREIGN KEY (categoria_id) REFERENCES categorias(id),
+  FOREIGN KEY (fuente_id) REFERENCES fuentes(id)
+);
+
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  codigo VARCHAR(30) NOT NULL UNIQUE,
+  etapa VARCHAR(100) NOT NULL,
+  ubicacion VARCHAR(100) NOT NULL,
+  avance INTEGER NOT NULL DEFAULT 0 CHECK (avance BETWEEN 0 AND 100),
+  estado VARCHAR(50) NOT NULL DEFAULT 'En proceso',
+  fecha_actualizacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS incidencias (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tipo VARCHAR(100) NOT NULL,
+  descripcion TEXT NOT NULL,
+  palabras_clave TEXT DEFAULT NULL,
+  responsable_id INTEGER NOT NULL,
+  prioridad TEXT NOT NULL DEFAULT 'media' CHECK (prioridad IN ('baja','media','alta')),
+  estado VARCHAR(50) NOT NULL DEFAULT 'Activo',
+  fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (responsable_id) REFERENCES responsables(id)
+);
+
+CREATE TABLE IF NOT EXISTS consultas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER NOT NULL,
+  pregunta TEXT NOT NULL,
+  tipo VARCHAR(30) NOT NULL,
+  resultado VARCHAR(30) NOT NULL,
+  fecha_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  conocimiento_id INTEGER DEFAULT NULL,
+  pedido_id INTEGER DEFAULT NULL,
+  respuesta_mostrada TEXT DEFAULT NULL,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+  FOREIGN KEY (conocimiento_id) REFERENCES base_conocimientos(id),
+  FOREIGN KEY (pedido_id) REFERENCES pedidos(id)
+);
+
+CREATE TABLE IF NOT EXISTS derivaciones (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  consulta_id INTEGER NOT NULL,
+  responsable_id INTEGER NOT NULL,
+  motivo VARCHAR(255) NOT NULL,
+  estado VARCHAR(30) NOT NULL DEFAULT 'Pendiente',
+  fecha_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (consulta_id) REFERENCES consultas(id),
+  FOREIGN KEY (responsable_id) REFERENCES responsables(id)
+);

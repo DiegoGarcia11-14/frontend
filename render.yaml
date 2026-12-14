@@ -5,13 +5,11 @@ services:
     plan: free
     healthCheckPath: /login.php
     envVars:
-      - key: DB_HOST
-        sync: false
+      - key: DB_DRIVER
+        value: sqlite
       - key: DB_NAME
         value: textilia_ai
-      - key: DB_USER
-        sync: false
-      - key: DB_PASS
-        sync: false
+      - key: DB_PATH
+        value: /var/lib/textilia_ai/textilia_ai.sqlite
       - key: DB_INIT
         value: "true"

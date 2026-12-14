@@ -1,7 +1,15 @@
 #!/bin/sh
 set -e
 
-if [ "${DB_INIT:-false}" = "true" ] && [ -n "${DB_HOST:-}" ]; then
+if [ "${DB_DRIVER:-mysql}" = "sqlite" ] && [ "${DB_INIT:-false}" = "true" ]; then
+  DB_PATH="${DB_PATH:-/var/lib/textilia_ai/textilia_ai.sqlite}"
+  DB_DIRECTORY="$(dirname "$DB_PATH")"
+  mkdir -p "$DB_DIRECTORY"
+  chown www-data:www-data "$DB_DIRECTORY"
+  php /var/www/html/database/init_sqlite.php
+  chown www-data:www-data "$DB_PATH"
+  chmod 660 "$DB_PATH"
+elif [ "${DB_INIT:-false}" = "true" ] && [ -n "${DB_HOST:-}" ]; then
   export MYSQL_PWD="${DB_PASS:-}"
 
   for i in $(seq 1 30); do

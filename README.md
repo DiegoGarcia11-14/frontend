@@ -37,13 +37,20 @@ El asistente usa un banco de preguntas/respuestas en MySQL: normaliza la consult
 
 ## Configuración de base de datos
 
-El archivo `config/conexion.php` usa por defecto `root` sin contraseña, base `textilia_ai`, host `127.0.0.1`.
-Puede cambiarlo con variables de entorno:
+Para instalación local, `config/conexion.php` usa MySQL por defecto: `root` sin contraseña, base `textilia_ai`, host `127.0.0.1`.
+Puede cambiarlo con estas variables de entorno:
 
+- `DB_DRIVER=mysql` (predeterminado)
 - `DB_HOST`
 - `DB_NAME`
 - `DB_USER`
 - `DB_PASS`
+
+## Publicar en Render
+
+El Blueprint de `render.yaml` configura SQLite para que la aplicación pueda arrancar sin un servicio MySQL externo. Al iniciar, crea las tablas y carga los datos de ejemplo automáticamente. La URL pública se muestra en el panel de Render después del primer despliegue.
+
+El almacenamiento local de una instancia gratuita de Render es efímero: la base de datos SQLite puede reiniciarse o perder cambios al reiniciar o volver a desplegar el servicio. Para conservar datos de forma permanente, configura MySQL externo y usa `DB_DRIVER=mysql` con `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASS`.
 
 ## Funcionalidades
 
