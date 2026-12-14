@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: textilia-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /login.php
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        value: textilia_ai
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_INIT
+        value: "true"

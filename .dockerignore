@@ -1,0 +1,8 @@
+.git
+.gitignore
+.tools
+*.log
+.env
+.env.*
+node_modules
+vendor
