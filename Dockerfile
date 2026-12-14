@@ -1,7 +1,7 @@
 FROM php:8.3-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends default-mysql-client \
+    && apt-get install -y --no-install-recommends default-mysql-client libsqlite3-dev \
     && docker-php-ext-install pdo_mysql pdo_sqlite \
     && a2enmod rewrite \
     && printf 'display_errors=Off\nlog_errors=On\n' > /usr/local/etc/php/conf.d/production.ini \
